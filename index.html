@@ -59,6 +59,7 @@ header p{margin:0;color:var(--mute)}
   <label for="p1sel">Programmable Button 1</label><select id="p1sel"></select>
   <label for="p2sel">Programmable Button 2</label><select id="p2sel"></select>
   <label for="slsel">Select Button (mute option)</label><select id="slsel"></select>
+  <label for="ersel">Event Button (stop recording option)</label><select id="ersel"></select>
   <label for="smsel">Sleep Mode (Power Button, then Select Button)</label><select id="smsel"></select>
   <label for="pwsel">Power Button (power off option)</label><select id="pwsel"></select>
   <label for="evsel">Event Button (photo option)</label><select id="evsel"></select>
@@ -244,6 +245,10 @@ const FUNCS = {
     { key:"on", name:"Enabled", desc:"", how:"", kw:"" },
     { key:"off", name:"Not enabled", desc:"", how:"", kw:"" }
   ],
+  er: [
+    { key:"longpress", name:"Long press", desc:"", how:"Long press the Event Button (roughly three seconds) to stop recording.", kw:"stop end recording long press three seconds" },
+    { key:"confirm", name:"Press and hold, then confirm", desc:"", how:"To stop recording, press and hold the Event Button. When the camera prompts you, immediately press and release the Select Button.", kw:"stop end recording press hold prompt confirm confirmation select" }
+  ],
   pw: [
     { key:"hold", name:"Power Off (Press and Hold)", desc:"",
       how:"Power Off: Press and hold the Power Button for three seconds to power off the camera.",
@@ -284,7 +289,7 @@ const BUTTONS = [
   { id:"event", n:7, name:"Event Button", where:"Front of the camera, large round button on the lower half.",
     shape:{t:"ellipse",cx:692,cy:1038,rx:252,ry:332}, badge:{x:692,y:650}, slot:"ev", hideName:true,
     unset:"Your agency decides when the Event Button can take a photo.",
-    always:{ fn:"Starts and stops recordings.\nTakes a high-resolution still photo.", how:"Double-press the Event Button to start a recording.\nLong press the Event Button (roughly three seconds) to stop recording.\nTo take a photo, press and release the Event Button." },
+    always:{ fn:"Starts and stops recordings.\nTakes a high-resolution still photo.", how:"Double-press the Event Button to start a recording.\n@@ER@@\nTo take a photo, press and release the Event Button." },
     keywords:"event record recording start stop begin capture video audio activate photo picture still image snapshot high resolution buffering ready long press double" },
   { id:"power", n:6, name:"Power Button", where:"Bottom corner of the camera, below the Volume Down Button. Single raised horizontal line.",
     shape:{t:"poly",points:"132,1576 242,1596 302,1646 302,1664 246,1652 178,1634 146,1606"}, badge:{x:345,y:1640}, slot:"pw",
@@ -300,7 +305,7 @@ const BUTTONS = [
   const pop=document.getElementById("pop"), popbody=document.getElementById("popbody"), q=document.getElementById("q");
   const status=document.getElementById("status"), chips=document.getElementById("chips"), clearBtn=document.getElementById("clear");
   const els={}; let selected=null;
-  const SLOTS=["p1","p2","sl","sm","pw","ev"]; const cfg={p1:null,p2:null,sl:null,sm:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
+  const SLOTS=["p1","p2","sl","sm","er","pw","ev"]; const cfg={p1:null,p2:null,sl:null,sm:null,er:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
   BUTTONS.sort((a,b)=>a.n-b.n); /* keeps number order, chips and keyboard tab order the same */
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -364,8 +369,11 @@ const BUTTONS = [
     event:"To exit Sleep Mode, press and release the Event Button once. (No recording will begin.)\nTo exit Sleep Mode and start a recording without pre-event buffering, double-press the Event Button."
   };
   const smText=b=>(cfg.sm==="on"&&SM_TEXT[b.id])||"";
+  const ER_UNSET="Your agency decides how the Event Button stops a recording.";
+  const erText=b=>b.id!=="event"?"":(cfg.er?FUNCS.er.find(f=>f.key===cfg.er).how:ER_UNSET);
   function view(b){
     const v=viewBase(b), s=smText(b);
+    if(v.press&&v.press.includes("@@ER@@")) v.press=v.press.replace("\n@@ER@@",erText(b)?"\n"+erText(b):"").replace("@@ER@@","");
     if(s) v.press=(v.press?v.press+"\n":"")+s;
     return v;
   }
@@ -433,7 +441,7 @@ const BUTTONS = [
   function texts(b){
     if(b.slot){
       const f=fnOf(b.slot);
-      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:"")+(smText(b)?" sleep mode exit enter power select event":""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how:"")+" "+smText(b)};
+      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:"")+(smText(b)?" sleep mode exit enter power select event":""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how.replace("@@ER@@",cfg.er?erText(b):""):"")+" "+smText(b)};
     }
     return {name:b.name, kw:b.keywords, body:b.summary+" "+b.def+" "+b.press};
   }
@@ -562,7 +570,7 @@ const BUTTONS = [
   });
 
   /* setup card */
-  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),sm:document.getElementById("smsel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
+  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),sm:document.getElementById("smsel"),er:document.getElementById("ersel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
   const code=document.getElementById("cfgcode"), copyBtn=document.getElementById("cfgcopy");
   SLOTS.forEach(s=>{
     sel[s].innerHTML='<option value="">Not set</option>'+FUNCS[s].map(f=>'<option value="'+f.key+'">'+esc(f.name)+'</option>').join("");
