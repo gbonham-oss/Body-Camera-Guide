@@ -375,8 +375,8 @@ const BUTTONS = [
   };
   /* On-Screen Categorization: shown on the Volume and Select Buttons only when the agency has it enabled */
   const OC_TEXT={
-    volup:"On-Screen Categorization: After a recording ends, press and release the Volume Up Button to highlight the appropriate category.",
-    voldown:"On-Screen Categorization: After a recording ends, press and release the Volume Down Button to highlight the appropriate category.",
+    volup:"On-Screen Categorization: Press and release the Volume Up Button to move back toward the beginning of the category list. This works only after you have used the Volume Down Button to move past the first category.",
+    voldown:"On-Screen Categorization: When a recording ends, the camera screen displays the category list. Press and release the Volume Down Button to move toward the end of the list.",
     select:"On-Screen Categorization: Press and release the Select Button to choose a category. Press and hold the Select Button to save the category."
   };
   const ocText=b=>(cfg.oc==="on"&&OC_TEXT[b.id])||"";
