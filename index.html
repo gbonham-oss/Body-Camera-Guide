@@ -59,6 +59,7 @@ header p{margin:0;color:var(--mute)}
   <label for="p1sel">Programmable Button 1</label><select id="p1sel"></select>
   <label for="p2sel">Programmable Button 2</label><select id="p2sel"></select>
   <label for="slsel">Select Button (mute option)</label><select id="slsel"></select>
+  <label for="smsel">Sleep Mode (Power Button, then Select Button)</label><select id="smsel"></select>
   <label for="pwsel">Power Button (power off option)</label><select id="pwsel"></select>
   <label for="evsel">Event Button (photo option)</label><select id="evsel"></select>
   <label for="baseurl">Page address</label><input id="baseurl" type="text" value="https://gbonham-oss.github.io/Body-Camera-Guide/" autocomplete="off" spellcheck="false">
@@ -239,6 +240,10 @@ const FUNCS = {
       kw:"mute silence quiet audio press hold held release three seconds 3" },
     { key:"none", name:"Mute Not Enabled", desc:"Your agency has not enabled mute on the Select Button.", how:"", kw:"no mute none not enabled" }
   ],
+  sm: [
+    { key:"on", name:"Enabled", desc:"", how:"", kw:"" },
+    { key:"off", name:"Not enabled", desc:"", how:"", kw:"" }
+  ],
   pw: [
     { key:"hold", name:"Power Off (Press and Hold)", desc:"",
       how:"Power Off: Press and hold the Power Button for three seconds to power off the camera.",
@@ -295,7 +300,7 @@ const BUTTONS = [
   const pop=document.getElementById("pop"), popbody=document.getElementById("popbody"), q=document.getElementById("q");
   const status=document.getElementById("status"), chips=document.getElementById("chips"), clearBtn=document.getElementById("clear");
   const els={}; let selected=null;
-  const SLOTS=["p1","p2","sl","pw","ev"]; const cfg={p1:null,p2:null,sl:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
+  const SLOTS=["p1","p2","sl","sm","pw","ev"]; const cfg={p1:null,p2:null,sl:null,sm:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
   BUTTONS.sort((a,b)=>a.n-b.n); /* keeps number order, chips and keyboard tab order the same */
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -352,8 +357,20 @@ const BUTTONS = [
     svg.appendChild(h); hits[b.id]=h;
   });
 
-  /* what the end user sees for a button */
+  /* Sleep Mode with the Power and Select Buttons: only shown when the agency has it enabled */
+  const SM_TEXT={
+    power:"Sleep Mode: Press and release the Power Button, then press and release the Select Button.\nTo exit Sleep Mode, press and release the Power Button.",
+    select:"Sleep Mode: Press and release the Power Button, then press and release the Select Button.",
+    event:"To exit Sleep Mode, press and release the Event Button once. (No recording will begin.)\nTo exit Sleep Mode and start a recording without pre-event buffering, double-press the Event Button."
+  };
+  const smText=b=>(cfg.sm==="on"&&SM_TEXT[b.id])||"";
   function view(b){
+    const v=viewBase(b), s=smText(b);
+    if(s) v.press=(v.press?v.press+"\n":"")+s;
+    return v;
+  }
+  /* what the end user sees for a button */
+  function viewBase(b){
     if(b.slot){
       const f=fnOf(b.slot);
       const a=b.always;
@@ -416,7 +433,7 @@ const BUTTONS = [
   function texts(b){
     if(b.slot){
       const f=fnOf(b.slot);
-      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how:"")};
+      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:"")+(smText(b)?" sleep mode exit enter power select event":""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how:"")+" "+smText(b)};
     }
     return {name:b.name, kw:b.keywords, body:b.summary+" "+b.def+" "+b.press};
   }
@@ -545,7 +562,7 @@ const BUTTONS = [
   });
 
   /* setup card */
-  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
+  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),sm:document.getElementById("smsel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
   const code=document.getElementById("cfgcode"), copyBtn=document.getElementById("cfgcopy");
   SLOTS.forEach(s=>{
     sel[s].innerHTML='<option value="">Not set</option>'+FUNCS[s].map(f=>'<option value="'+f.key+'">'+esc(f.name)+'</option>').join("");
