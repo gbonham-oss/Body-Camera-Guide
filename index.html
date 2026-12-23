@@ -286,7 +286,7 @@ const BUTTONS = [
   { id:"select", n:4, name:"Select Button", where:"Left side of the camera, below the Volume Up Button. Three raised horizontal lines.",
     shape:{t:"rect",x:45,y:1074,w:138,h:189,r:6}, badge:{x:231,y:1175}, slot:"sl", hideName:true,
     unset:"Your agency decides whether the Select Button can mute the audio.",
-    always:{ fn:"Enters or Exits Mute Mode.\nOpens the camera menu to access Authenticator code.", how:"" },
+    always:{ fn:"Opens the camera menu to access Authenticator code.", how:"" },
     keywords:"select choose confirm ok enter menu camera open option accept mute static hold press three seconds audio exit" },
   { id:"voldown", n:5, name:"Volume Down Button", where:"Left side of the camera, below the Select Button. Raised downward-pointing triangle.",
     shape:{t:"rect",x:64,y:1333,w:133,h:157,r:6}, badge:{x:231,y:1415}, configurable:false,
@@ -388,7 +388,6 @@ const BUTTONS = [
   const erText=b=>b.id!=="event"?"":(cfg.er?FUNCS.er.find(f=>f.key===cfg.er).how:ER_UNSET);
   function view(b){
     const v=viewBase(b), s=smText(b), oc=ocText(b);
-    if(b.id==="select"&&cfg.sl==="none"&&v.fn) v.fn=v.fn.replace("Enters or Exits Mute Mode.\n","");
     if(oc){ v.press=(v.press?v.press+"\n":"")+oc; v.fn=(v.fn?v.fn+"\n":"")+"On-Screen Categorization"; }
     if(v.press&&v.press.includes("@@ER@@")) v.press=v.press.replace("\n@@ER@@",erText(b)?"\n"+erText(b):"").replace("@@ER@@","");
     if(s) v.press=(v.press?v.press+"\n":"")+s;
