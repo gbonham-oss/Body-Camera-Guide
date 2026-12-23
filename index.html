@@ -47,6 +47,7 @@ header p{margin:0;color:var(--mute)}
 @media (prefers-color-scheme:dark){.red{color:#ff6b7a}}
 </style>
 <header>
+  <div id="agname" hidden></div>
   <h1>Body Camera Button Guide</h1>
   <p>Tap a button on the camera to see what it does, or search for a feature.</p>
 </header>
@@ -54,6 +55,7 @@ header p{margin:0;color:var(--mute)}
 <div class="setup" id="setup" hidden><div class="card">
   <h2>Agency setup</h2>
   <p>Choose how your agency has set up the programmable buttons, the Power Button and the Event Button photo option. End users will only see the choices you make here.</p>
+  <label for="agin">Agency name</label><input id="agin" type="text" maxlength="40" placeholder="e.g. Springfield PD" autocomplete="off">
   <label for="p1sel">Programmable Button 1</label><select id="p1sel"></select>
   <label for="p2sel">Programmable Button 2</label><select id="p2sel"></select>
   <label for="slsel">Select Button (mute option)</label><select id="slsel"></select>
@@ -134,6 +136,7 @@ header,.searchwrap,.setup,main{position:relative;z-index:1}
 header{padding-top:22px}
 h1{font-family:var(--mono);font-size:1.15rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding-left:14px;border-left:4px solid #FFD700;line-height:1.2;margin-bottom:8px}
 header p{font-family:var(--mono);font-size:.78rem;letter-spacing:.03em;padding-left:18px}
+#agname{font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#FFD700;padding-left:18px;margin-bottom:6px}
 .searchbox input{font-family:var(--mono);font-size:.9rem;background:linear-gradient(180deg,#0d0e11,#181a1e);border:1px solid #3a3f47;border-radius:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
 .searchbox input:focus{outline:none;border-color:#FFD700;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 0 0 2px rgba(255,215,0,.25),0 0 18px rgba(255,215,0,.25)}
 .searchbox svg{stroke:#FFD700}
@@ -292,7 +295,7 @@ const BUTTONS = [
   const pop=document.getElementById("pop"), popbody=document.getElementById("popbody"), q=document.getElementById("q");
   const status=document.getElementById("status"), chips=document.getElementById("chips"), clearBtn=document.getElementById("clear");
   const els={}; let selected=null;
-  const SLOTS=["p1","p2","sl","pw","ev"]; const cfg={p1:null,p2:null,sl:null,pw:null,ev:null}; let setupMode=false, editMode=false, editSel=null, drag=null;
+  const SLOTS=["p1","p2","sl","pw","ev"]; const cfg={p1:null,p2:null,sl:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
   BUTTONS.sort((a,b)=>a.n-b.n); /* keeps number order, chips and keyboard tab order the same */
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -310,13 +313,16 @@ const BUTTONS = [
 
   /* link format: #p1-stealth-p2-mutehold-pw-confirm  (add "setup-" in front to open the setup card: #setup-p1-stealth-p2-mute) */
   function parseHash(){
-    const parts=(location.hash||"").replace(/^#/,"").toLowerCase().split("-");
+    let parts=(location.hash||"").replace(/^#/,"").split("-");
+    agency=""; const ai=parts.findIndex(p=>p.toLowerCase()==="ag");
+    if(ai>=0){ try{ agency=decodeURIComponent((parts[ai+1]||"").replace(/_/g,"%20")).slice(0,40) }catch(e){ agency="" } parts.splice(ai,2); }
+    parts=parts.map(p=>p.toLowerCase());
     setupMode=parts[0]==="setup"; editMode=parts[0]==="edit";
     SLOTS.forEach(s=>cfg[s]=null);
     parts.forEach((p,i)=>{ if(SLOTS.includes(p)&&FUNCS[p].some(f=>f.key===parts[i+1])) cfg[p]=parts[i+1]; });
   }
   function buildHash(){
-    const bits=[]; SLOTS.forEach(s=>{ if(cfg[s]) bits.push(s,cfg[s]); });
+    const bits=[]; if(agency) bits.push("ag",encodeURIComponent(agency).replace(/-/g,"%2D").replace(/_/g,"%5F").replace(/%20/g,"_")); SLOTS.forEach(s=>{ if(cfg[s]) bits.push(s,cfg[s]); });
     return "#"+(setupMode?["setup"].concat(bits):bits).join("-");
   }
 
@@ -556,7 +562,15 @@ const BUTTONS = [
     setTimeout(()=>copyBtn.textContent="Copy link",1800);
   });
 
+  const agEl=document.getElementById("agname"), agIn=document.getElementById("agin"), BASE_TITLE=document.title;
+  function showAgency(){
+    agEl.textContent=agency; agEl.hidden=!agency;
+    document.title=agency?agency+" \u2013 "+BASE_TITLE:BASE_TITLE;
+    if(document.activeElement!==agIn) agIn.value=agency;
+  }
+  agIn.addEventListener("input",()=>{ agency=agIn.value.replace(/\s+/g," ").trimStart(); try{ history.replaceState(null,"",buildHash()) }catch(e){ try{location.hash=buildHash()}catch(e2){} } showAgency(); code.textContent=fullLink(); });
   function refresh(){
+    showAgency();
     setupEl.hidden=!setupMode;
     editorEl.hidden=!editMode; svg.classList.toggle("editing",editMode);
     applyShapes(editMode); if(!editMode)editSel=null; rebuildHandles(); out();
