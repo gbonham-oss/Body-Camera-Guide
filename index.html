@@ -449,6 +449,7 @@ const BUTTONS = [
     stage.classList.toggle("searching",!!hits);
     BUTTONS.forEach(b=>els[b.id].classList.toggle("hit",!!hits&&hits.includes(b)));
     if(!hits){status.textContent="";renderChips(null);return}
+    if(selected&&!hits.some(b=>b.id===selected)) closePopup();
     Object.values(els).forEach(e=>e.classList.remove("hint"));
     if(!hits.length){status.textContent="No buttons match \u201c"+q.value.trim()+"\u201d. Try another word, such as volume, record or menu.";renderChips(null);return}
     status.textContent=hits.length+(hits.length===1?" button matches":" buttons match")+" \u201c"+q.value.trim()+"\u201d. Highlighted in gold on the camera.";
