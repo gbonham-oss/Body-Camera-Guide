@@ -175,6 +175,7 @@ header p{font-family:var(--mono);font-size:.78rem;letter-spacing:.03em;padding-l
 #pop h2{font-family:var(--mono);font-size:.84rem;letter-spacing:0;color:#fff;text-shadow:0 1px 0 #000;margin-bottom:6px}
 #pop h3{font-family:var(--mono);color:#FFD700;letter-spacing:.14em;border-bottom:1px solid rgba(255,215,0,.25);padding-bottom:2px}
 #pop .red{color:#ff5468}
+#pop strong.feat{display:inline-block;margin-top:6px;font-weight:800;letter-spacing:.06em;color:#fff}
 #pop p{color:#e7e9ed}
 #pop .fn{color:#fff}
 @keyframes popin{from{opacity:0;transform:rotateY(-22deg) translateZ(-60px) scale(.94)}to{opacity:1;transform:rotateY(-5deg)}}
@@ -202,43 +203,43 @@ const FUNCS = {
   p1: [
     { key:"watchme", name:"Watch Me",
       desc:"Double-pressing PB1 starts a recording if the camera is not already recording (or continues the existing recording if it is) and simultaneously sends a Watch Me alert to Fusus so that a supervisor or other authorized user can live-stream the officer\u2019s body-worn camera video.",
-      how:"Double-press PB1 to activate Watch Me.",
+      how:"^^WATCH ME^^\nDouble-press PB1 to activate Watch Me.",
       kw:"double press watch me fusus alert someone watch video record recording start" },
     { key:"sleep", name:"Sleep Mode",
       desc:"Sleep Mode is a temporary privacy state that stops pre-event buffering and Video Recall, and prevents Axon Signal from automatically starting a recording. A recording started from Sleep Mode won\u2019t include pre-event video or Video Recall.",
-      how:"Double-press PB1 to enter Sleep Mode.\nDouble-press PB1 to exit Sleep Mode.",
+      how:"^^SLEEP MODE^^\nDouble-press PB1 to enter Sleep Mode.\nDouble-press PB1 to exit Sleep Mode.",
       kw:"double press sleep mode enter exit wake temporary privacy state stop pre event buffer buffering video recall axon signal automatically starting recording" },
     { key:"stealth", name:"Stealth Mode",
       desc:"Disables all LEDs, audible tones, and vibrations.",
-      how:"Double-press PB1.",
+      how:"^^STEALTH MODE^^\nDouble-press PB1.",
       kw:"double press stealth mode silent led light lights tone tones beep vibrate vibration vibrations haptic" },
     { key:"upload", name:"Upload Last Video",
       desc:"Uploads the last video recorded. The video must be less than two hours long.",
-      how:"Double-press PB1.",
+      how:"^^UPLOAD LAST VIDEO^^\nDouble-press PB1.",
       kw:"double press upload last video two hours 2 hour length limit" },
     { key:"none", name:"No Function", desc:"No function is assigned to this button.", how:"", kw:"no function none" }
   ],
   p2: [
     { key:"assistant", name:"Assistant",
       desc:"Activates Axon Assistant - Translate and General Information.",
-      how:"Double-press PB2.",
+      how:"^^ASSISTANT^^\nDouble-press PB2.",
       kw:"double press axon assistant translate translation translator language general information info" },
     { key:"mutehold", name:"Mute (Press and Hold)",
       desc:"After PB2 is held for three seconds, the audio is muted and remains muted until you release PB2.",
-      how:"Press and hold PB2.",
+      how:"^^MUTE (PRESS AND HOLD)^^\nPress and hold PB2.",
       kw:"mute silence quiet audio press hold held release three seconds 3" },
     { key:"mutestatic", name:"Mute (Static)",
       desc:"The audio is muted and remains muted until you press PB2 for another three seconds.",
-      how:"Press PB2 for three seconds, then release it.",
+      how:"^^MUTE (STATIC)^^\nPress PB2 for three seconds, then release it.",
       kw:"mute silence quiet audio static latch toggle press three seconds 3 release" },
     { key:"none", name:"No Function", desc:"No function is assigned to this button.", how:"", kw:"no function none" }
   ],
   sl: [
     { key:"mutestatic", name:"Mute (Static)", desc:"",
-      how:"Mute (Static): Press and hold the Select Button for three seconds. The audio is muted and remains muted until you press the Select Button for another three seconds.",
+      how:"^^MUTE (STATIC)^^\nPress and hold the Select Button for three seconds. The audio is muted and remains muted until you press the Select Button for another three seconds.",
       kw:"mute silence quiet audio static latch toggle press hold three seconds 3 exit" },
     { key:"mutehold", name:"Mute (Press and Hold)", desc:"",
-      how:"Mute (^^Press and [[Hold]]^^): After the Select Button is held for three seconds, the audio is muted and remains muted until you release the Select Button.",
+      how:"^^MUTE (PRESS AND HOLD)^^\nAfter the Select Button is held for three seconds, the audio is muted and remains muted until you release the Select Button.",
       kw:"mute silence quiet audio press hold held release three seconds 3" },
     { key:"none", name:"Mute Not Enabled", desc:"Your agency has not enabled mute on the Select Button.", how:"", kw:"no mute none not enabled" }
   ],
@@ -251,23 +252,23 @@ const FUNCS = {
     { key:"off", name:"Not enabled", desc:"", how:"", kw:"" }
   ],
   er: [
-    { key:"longpress", name:"Long press", desc:"", how:"Long press the Event Button (roughly three seconds) to stop recording.", kw:"stop end recording long press three seconds" },
-    { key:"confirm", name:"Press and hold, then confirm", desc:"", how:"To stop recording, press and hold the Event Button. When the camera prompts you, immediately press and release the Select Button.", kw:"stop end recording press hold prompt confirm confirmation select" }
+    { key:"longpress", name:"Long press", desc:"", how:"^^STOP RECORDING^^\nLong press the Event Button (roughly three seconds).", kw:"stop end recording long press three seconds" },
+    { key:"confirm", name:"Press and hold, then confirm", desc:"", how:"^^STOP RECORDING^^\nPress and hold the Event Button. When the camera prompts you, immediately press and release the Select Button.", kw:"stop end recording press hold prompt confirm confirmation select" }
   ],
   pw: [
     { key:"hold", name:"Power Off (Press and Hold)", desc:"",
-      how:"Power Off: Press and hold the Power Button for three seconds to power off the camera.",
+      how:"^^POWER OFF (PRESS AND HOLD)^^\nPress and hold the Power Button for three seconds to power off the camera.",
       kw:"press hold three seconds power off shut down turn off" },
     { key:"confirm", name:"Power Off (Confirmation)", desc:"",
-      how:"Power Off: Press and hold the Power Button for three seconds. When the camera prompts you, immediately press and release the Select Button.",
+      how:"^^POWER OFF (CONFIRMATION)^^\nPress and hold the Power Button for three seconds. When the camera prompts you, immediately press and release the Select Button.",
       kw:"confirmation confirm prompt select press release three seconds power off shut down turn off" }
   ],
   ev: [
     { key:"videoonly", name:"Photo only while recording video", desc:"",
-      how:"Photo: Take a photo only while recording video.",
+      how:"^^PHOTO^^\nTo take a photo, press and release the Event Button.\nTake a photo only while recording video.",
       kw:"photo picture still image snapshot only while recording video" },
     { key:"anytime", name:"Photo any time the camera is buffering", desc:"",
-      how:"Photo: Take a photo any time the camera is buffering (when the word \u201cREADY\u201d is on the screen, you are in \u201cBuffering\u201d mode).",
+      how:"^^PHOTO^^\nTo take a photo, press and release the Event Button.\nTake a photo any time the camera is buffering (when the word \u201cREADY\u201d is on the screen, you are in \u201cBuffering\u201d mode).",
       kw:"photo picture still image snapshot any time anytime buffering ready screen" }
   ]
 };
@@ -294,12 +295,12 @@ const BUTTONS = [
   { id:"event", n:7, name:"Event Button", where:"Front of the camera, large round button on the lower half.",
     shape:{t:"ellipse",cx:692,cy:1038,rx:252,ry:332}, badge:{x:692,y:650}, slot:"ev", hideName:true,
     unset:"Your agency decides when the Event Button can take a photo.",
-    always:{ fn:"Starts and stops recordings.\nTakes a high-resolution still photo.", how:"Double-press the Event Button to start a recording.\n@@ER@@\nTo take a photo, press and release the Event Button." },
+    always:{ fn:"Starts and stops recordings.\nTakes a high-resolution still photo.", how:"Double-press the Event Button to start a recording.\n@@ER@@" },
     keywords:"event record recording start stop begin capture video audio activate photo picture still image snapshot high resolution buffering ready long press double" },
   { id:"power", n:6, name:"Power Button", where:"Bottom corner of the camera, below the Volume Down Button. Single raised horizontal line.",
     shape:{t:"poly",points:"132,1576 242,1596 302,1646 302,1664 246,1652 178,1634 146,1606"}, badge:{x:345,y:1640}, slot:"pw",
     unset:"Your agency decides how the camera powers off.",
-    always:{ fn:"Power On", how:"Power On: Press and hold the Power Button until you feel the camera vibrate and the Axon logo is visible on the screen. The camera is ready to record when the word \u201cREADY\u201d is visible on the screen." },
+    always:{ fn:"Power On", how:"^^POWER ON^^\nPress and hold the Power Button until you feel the camera vibrate and the Axon logo is visible on the screen. The camera is ready to record when the word \u201cREADY\u201d is visible on the screen." },
     keywords:"power on off turn startup shutdown shut down boot switch ready vibrate logo axon screen" }
 ];
 </script>
@@ -319,10 +320,12 @@ const BUTTONS = [
   const REFS=[]; BUTTONS.forEach(b=>{ REFS.push([b.name,b.n]); if(b.slot==="p1")REFS.push(["PB1",b.n]); if(b.slot==="p2")REFS.push(["PB2",b.n]); });
   const nums=s=>REFS.reduce((x,[label,n])=>x.replace(new RegExp(label+"(?! \\(\\d+\\))","g"),label+" ("+n+")"),s);
   const rich=s=>{
-    let h=esc(nums(s)).replace(/\{\{(.+?)\}\}/g,'<strong class="red">$1</strong>').replace(/\^\^(.+?)\^\^/g,'<strong>$1</strong>');
+    const feats=[]; s=String(s).replace(/\^\^(.+?)\^\^/g,(m,x)=>{feats.push(x);return "\u0001"+(feats.length-1)+"\u0002"});
+    let h=esc(nums(s)).replace(/\{\{(.+?)\}\}/g,'<strong class="red">$1</strong>');
     h=h.split(/(<strong class="red">.*?<\/strong>)/).map((seg,i)=>i%2?seg:seg.replace(/\bpress and (hold|release)\b/gi,(m,w)=>'<strong class="red">'+m.slice(0,m.length-w.length)+'<u>'+m.slice(m.length-w.length)+'</u></strong>')).join("");
     h=h.split(/(<strong class="red">.*?<\/strong>)/).map((seg,i)=>i%2?seg:seg.replace(/\b(long press|double[- ]press)\b/gi,"<strong>$1</strong>")).join("");
-    return h.replace(/\[\[(.+?)\]\]/g,"<u>$1</u>").replace(/\n/g,"<br>");
+    h=h.replace(/\[\[(.+?)\]\]/g,"<u>$1</u>").replace(/\u0001(\d+)\u0002/g,(m,i)=>'<strong class="feat">'+esc(feats[+i])+'</strong>');
+    return h.replace(/\n/g,"<br>");
   };
   const fnOf=slot=>FUNCS[slot].find(f=>f.key===cfg[slot])||null;
 
@@ -369,15 +372,15 @@ const BUTTONS = [
 
   /* Sleep Mode with the Power and Select Buttons: only shown when the agency has it enabled */
   const SM_TEXT={
-    power:"Sleep Mode: Press and release the Power Button, then press and release the Select Button.\nTo exit Sleep Mode, press and release the Power Button.",
-    select:"Sleep Mode: Press and release the Power Button, then press and release the Select Button.",
-    event:"To exit Sleep Mode, press and release the Event Button once. (No recording will begin.)\nTo exit Sleep Mode and start a recording without pre-event buffering, double-press the Event Button."
+    power:"^^SLEEP MODE^^\nPress and release the Power Button, then press and release the Select Button.\nTo exit Sleep Mode, press and release the Power Button.",
+    select:"^^SLEEP MODE^^\nPress and release the Power Button, then press and release the Select Button.",
+    event:"^^SLEEP MODE^^\nTo exit Sleep Mode, press and release the Event Button once. (No recording will begin.)\nTo exit Sleep Mode and start a recording without pre-event buffering, double-press the Event Button."
   };
   /* On-Screen Categorization: shown on the Volume and Select Buttons only when the agency has it enabled */
   const OC_TEXT={
-    volup:"On-Screen Categorization: Press and release to scroll up the list.",
-    voldown:"On-Screen Categorization: Press and release to scroll down the list.",
-    select:"On-Screen Categorization: Press and release to choose a category. Press and hold to save it."
+    volup:"^^ON-SCREEN CATEGORIZATION^^\nPress and release to scroll up the list.",
+    voldown:"^^ON-SCREEN CATEGORIZATION^^\nPress and release to scroll down the list.",
+    select:"^^ON-SCREEN CATEGORIZATION^^\nPress and release to choose a category. Press and hold to save it."
   };
   const ocText=b=>(cfg.oc==="on"&&OC_TEXT[b.id])||"";
   const smText=b=>(cfg.sm==="on"&&SM_TEXT[b.id])||"";
