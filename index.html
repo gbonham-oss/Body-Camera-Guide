@@ -59,6 +59,7 @@ header p{margin:0;color:var(--mute)}
   <label for="p1sel">Programmable Button 1</label><select id="p1sel"></select>
   <label for="p2sel">Programmable Button 2</label><select id="p2sel"></select>
   <label for="slsel">Select Button (mute option)</label><select id="slsel"></select>
+  <label for="ocsel">On-Screen Categorization</label><select id="ocsel"></select>
   <label for="ersel">Event Button (stop recording option)</label><select id="ersel"></select>
   <label for="smsel">Sleep Mode (Power Button, then Select Button)</label><select id="smsel"></select>
   <label for="pwsel">Power Button (power off option)</label><select id="pwsel"></select>
@@ -245,6 +246,10 @@ const FUNCS = {
     { key:"on", name:"Enabled", desc:"", how:"", kw:"" },
     { key:"off", name:"Not enabled", desc:"", how:"", kw:"" }
   ],
+  oc: [
+    { key:"on", name:"Enabled", desc:"", how:"", kw:"" },
+    { key:"off", name:"Not enabled", desc:"", how:"", kw:"" }
+  ],
   er: [
     { key:"longpress", name:"Long press", desc:"", how:"Long press the Event Button (roughly three seconds) to stop recording.", kw:"stop end recording long press three seconds" },
     { key:"confirm", name:"Press and hold, then confirm", desc:"", how:"To stop recording, press and hold the Event Button. When the camera prompts you, immediately press and release the Select Button.", kw:"stop end recording press hold prompt confirm confirmation select" }
@@ -275,17 +280,17 @@ const BUTTONS = [
     shape:{t:"rect",x:67,y:501,w:120,h:239,r:6}, badge:{x:231,y:615}, keywords:"programmable custom configurable assign shortcut button 2 two" },
   { id:"volup", n:3, name:"Volume Up Button", where:"Left side of the camera, below Programmable Button 2. Raised upward-pointing triangle.",
     shape:{t:"rect",x:69,y:868,w:122,h:151,r:6}, badge:{x:231,y:930}, configurable:false,
-    summary:"Increases the volume of the speakers.\nChanges the LED lighting mode.\nExits Stealth Mode.", def:"Volume Up", press:"Press and release to increase volume.\nPress and hold to toggle through the LED lighting modes.\nIf the camera is in Stealth Mode, press and hold to exit Stealth Mode.\nOn-Screen Categorization: After a recording ends, press and release the Volume Up Button to highlight the appropriate category.",
-    keywords:"categorize categorization category tag title label volume up louder increase raise sound audio alert tone beep speaker speakers loud led light lighting mode toggle stealth exit hold release" },
+    summary:"Increases the volume of the speakers.\nChanges the LED lighting mode.\nExits Stealth Mode.", def:"Volume Up", press:"Press and release to increase volume.\nPress and hold to toggle through the LED lighting modes.\nIf the camera is in Stealth Mode, press and hold to exit Stealth Mode.",
+    keywords:"volume up louder increase raise sound audio alert tone beep speaker speakers loud led light lighting mode toggle stealth exit hold release" },
   { id:"select", n:4, name:"Select Button", where:"Left side of the camera, below the Volume Up Button. Three raised horizontal lines.",
     shape:{t:"rect",x:45,y:1074,w:138,h:189,r:6}, badge:{x:231,y:1175}, slot:"sl", hideName:true,
     unset:"Your agency decides whether the Select Button can mute the audio.",
-    always:{ fn:"Enters or Exits Mute Mode (If your agency has enabled it).\nOpens the camera menu to access Authenticator code.", how:"On-Screen Categorization: Press and release the Select Button to choose a category. Press and hold the Select Button to save the category." },
-    keywords:"categorize categorization category tag title label select choose confirm ok enter menu camera open option accept mute static hold press three seconds audio exit" },
+    always:{ fn:"Enters or Exits Mute Mode (If your agency has enabled it).\nOpens the camera menu to access Authenticator code.", how:"" },
+    keywords:"select choose confirm ok enter menu camera open option accept mute static hold press three seconds audio exit" },
   { id:"voldown", n:5, name:"Volume Down Button", where:"Left side of the camera, below the Select Button. Raised downward-pointing triangle.",
     shape:{t:"rect",x:64,y:1333,w:133,h:157,r:6}, badge:{x:231,y:1415}, configurable:false,
-    summary:"Decreases the volume of the speakers and enters or exits Stealth Mode.", def:"Volume Down", press:"Press and release to decrease volume.\nPress and hold to enter Stealth Mode.\nPress and hold to exit Stealth Mode.\nOn-Screen Categorization: After a recording ends, press and release the Volume Down Button to highlight the appropriate category.",
-    keywords:"categorize categorization category tag title label volume down quieter decrease lower reduce sound audio alert tone beep speaker quiet soft stealth mode enter exit hold release" },
+    summary:"Decreases the volume of the speakers and enters or exits Stealth Mode.", def:"Volume Down", press:"Press and release to decrease volume.\nPress and hold to enter Stealth Mode.\nPress and hold to exit Stealth Mode.",
+    keywords:"volume down quieter decrease lower reduce sound audio alert tone beep speaker quiet soft stealth mode enter exit hold release" },
   { id:"event", n:7, name:"Event Button", where:"Front of the camera, large round button on the lower half.",
     shape:{t:"ellipse",cx:692,cy:1038,rx:252,ry:332}, badge:{x:692,y:650}, slot:"ev", hideName:true,
     unset:"Your agency decides when the Event Button can take a photo.",
@@ -305,7 +310,7 @@ const BUTTONS = [
   const pop=document.getElementById("pop"), popbody=document.getElementById("popbody"), q=document.getElementById("q");
   const status=document.getElementById("status"), chips=document.getElementById("chips"), clearBtn=document.getElementById("clear");
   const els={}; let selected=null;
-  const SLOTS=["p1","p2","sl","sm","er","pw","ev"]; const cfg={p1:null,p2:null,sl:null,sm:null,er:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
+  const SLOTS=["p1","p2","sl","sm","oc","er","pw","ev"]; const cfg={p1:null,p2:null,sl:null,sm:null,oc:null,er:null,pw:null,ev:null}; let agency="", setupMode=false, editMode=false, editSel=null, drag=null;
   BUTTONS.sort((a,b)=>a.n-b.n); /* keeps number order, chips and keyboard tab order the same */
 
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -368,11 +373,19 @@ const BUTTONS = [
     select:"Sleep Mode: Press and release the Power Button, then press and release the Select Button.",
     event:"To exit Sleep Mode, press and release the Event Button once. (No recording will begin.)\nTo exit Sleep Mode and start a recording without pre-event buffering, double-press the Event Button."
   };
+  /* On-Screen Categorization: shown on the Volume and Select Buttons only when the agency has it enabled */
+  const OC_TEXT={
+    volup:"On-Screen Categorization: After a recording ends, press and release the Volume Up Button to highlight the appropriate category.",
+    voldown:"On-Screen Categorization: After a recording ends, press and release the Volume Down Button to highlight the appropriate category.",
+    select:"On-Screen Categorization: Press and release the Select Button to choose a category. Press and hold the Select Button to save the category."
+  };
+  const ocText=b=>(cfg.oc==="on"&&OC_TEXT[b.id])||"";
   const smText=b=>(cfg.sm==="on"&&SM_TEXT[b.id])||"";
   const ER_UNSET="Your agency decides how the Event Button stops a recording.";
   const erText=b=>b.id!=="event"?"":(cfg.er?FUNCS.er.find(f=>f.key===cfg.er).how:ER_UNSET);
   function view(b){
-    const v=viewBase(b), s=smText(b);
+    const v=viewBase(b), s=smText(b), oc=ocText(b);
+    if(oc){ v.press=(v.press?v.press+"\n":"")+oc; v.fn=(v.fn?v.fn+"\n":"")+"On-Screen Categorization"; }
     if(v.press&&v.press.includes("@@ER@@")) v.press=v.press.replace("\n@@ER@@",erText(b)?"\n"+erText(b):"").replace("@@ER@@","");
     if(s) v.press=(v.press?v.press+"\n":"")+s;
     return v;
@@ -441,9 +454,9 @@ const BUTTONS = [
   function texts(b){
     if(b.slot){
       const f=fnOf(b.slot);
-      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:"")+(smText(b)?" sleep mode exit enter power select event":""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how.replace("@@ER@@",cfg.er?erText(b):""):"")+" "+smText(b)};
+      return {name:b.name+(f?" "+f.name:""), kw:b.keywords+(f?" "+f.kw:"")+(smText(b)?" sleep mode exit enter power select event":""), body:(f?f.desc+" "+f.how:"")+(b.always?" "+b.always.fn+" "+b.always.how.replace("@@ER@@",cfg.er?erText(b):""):"")+" "+smText(b)+" "+ocText(b)+(ocText(b)?" On-Screen Categorization categorize category tag title label":"")};
     }
-    return {name:b.name, kw:b.keywords, body:b.summary+" "+b.def+" "+b.press};
+    return {name:b.name, kw:b.keywords, body:b.summary+" "+b.def+" "+b.press+" "+ocText(b)+(ocText(b)?" On-Screen Categorization categorize category tag title label":"")};
   }
   function score(b,terms){
     const x=texts(b), nameW=words(x.name), kwW=words(x.kw), allW=words(x.name+" "+x.kw+" "+x.body);
@@ -570,7 +583,7 @@ const BUTTONS = [
   });
 
   /* setup card */
-  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),sm:document.getElementById("smsel"),er:document.getElementById("ersel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
+  const setupEl=document.getElementById("setup"), sel={p1:document.getElementById("p1sel"),p2:document.getElementById("p2sel"),sl:document.getElementById("slsel"),sm:document.getElementById("smsel"),er:document.getElementById("ersel"),oc:document.getElementById("ocsel"),pw:document.getElementById("pwsel"),ev:document.getElementById("evsel")};
   const code=document.getElementById("cfgcode"), copyBtn=document.getElementById("cfgcopy");
   SLOTS.forEach(s=>{
     sel[s].innerHTML='<option value="">Not set</option>'+FUNCS[s].map(f=>'<option value="'+f.key+'">'+esc(f.name)+'</option>').join("");
